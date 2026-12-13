@@ -32,11 +32,12 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-            // API usa somente Authorization: Bearer; não autentica por cookies.
+            // API usa Authorization: Bearer; o frontend é servido na mesma origem.
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+                .requestMatchers("/", "/index.html", "/favicon.ico").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/auth/login").permitAll()
                 .requestMatchers("/api/admin").hasAuthority("SCOPE_admin")
                 .anyRequest().authenticated())
