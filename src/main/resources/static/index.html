@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102544">
+  <title>JWT Based | Acesso</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1424;
+      --panel: #111f34;
+      --panel-soft: #172943;
+      --text: #eef4ff;
+      --muted: #9fb0c8;
+      --line: #2b3d56;
+      --blue: #3977d5;
+      --blue-hover: #4d8bea;
+      --orange: #f59a38;
+      --success: #43c58a;
+      --danger: #ff7777;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 32px 18px;
+      display: grid; place-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: radial-gradient(ellipse at 15% 10%, #19375d 0, transparent 38%),
+                  radial-gradient(ellipse at 90% 90%, #332344 0, transparent 32%), var(--bg);
+    }
+    .shell { width: min(100%, 960px); }
+    .brand { display: flex; align-items: center; gap: 12px; margin: 0 0 22px 4px; }
+    .brand-mark {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 13px; background: linear-gradient(145deg, var(--blue), #244c91);
+      font-weight: 800; font-size: 19px; box-shadow: 0 8px 24px #0005;
+    }
+    .brand-name { font-size: 18px; font-weight: 750; letter-spacing: .02em; }
+    .brand-sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .card {
+      border: 1px solid var(--line); border-radius: 20px; padding: 30px;
+      background: linear-gradient(160deg, #14243aee, #0f1c2eee);
+      box-shadow: 0 22px 70px #0005;
+    }
+    .eyebrow { color: var(--orange); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { font-size: clamp(25px, 4vw, 34px); line-height: 1.15; margin: 12px 0 10px; }
+    h2 { font-size: 19px; margin: 0 0 8px; }
+    p { color: var(--muted); line-height: 1.6; margin: 0 0 22px; font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 650; margin: 17px 0 8px; }
+    input {
+      width: 100%; padding: 13px 14px; border-radius: 10px;
+      border: 1px solid var(--line); background: #0b1728; color: var(--text);
+      font: inherit; outline: none;
+    }
+    input:focus { border-color: var(--blue-hover); box-shadow: 0 0 0 3px #3977d533; }
+    button {
+      border: 0; border-radius: 10px; padding: 12px 15px; color: white;
+      font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      background: var(--blue); transition: background .15s, transform .15s;
+    }
+    button:hover { background: var(--blue-hover); transform: translateY(-1px); }
+    button:disabled { opacity: .6; cursor: wait; transform: none; }
+    .primary { width: 100%; margin-top: 22px; padding: 14px; }
+    .secondary { background: var(--panel-soft); border: 1px solid var(--line); }
+    .secondary:hover { background: #203957; }
+    .logout { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+    .demo {
+      padding: 14px; margin-top: 20px; border-radius: 12px;
+      background: #0b1728; border: 1px solid var(--line);
+    }
+    .demo-title { font-size: 11px; color: var(--muted); margin-bottom: 9px; }
+    .demo-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; }
+    code { color: #b9d3ff; font-family: ui-monospace, SFMono-Regular, monospace; }
+    .hint { color: var(--muted); font-size: 11px; margin-top: 10px; line-height: 1.5; }
+    .status {
+      display: none; margin-top: 16px; padding: 12px 13px; border-radius: 10px;
+      font-size: 13px; line-height: 1.5; overflow-wrap: anywhere;
+    }
+    .status.show { display: block; }
+    .status.error { background: #421f2a; color: #ffd5d5; border: 1px solid #7d3544; }
+    .status.ok { background: #12382f; color: #c9f7e2; border: 1px solid #246a53; }
+    .status.info { background: #172f50; color: #d6e8ff; border: 1px solid #31577f; }
+    .hidden { display: none !important; }
+    .dashboard { grid-column: 1 / -1; }
+    .user-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .user-chip { display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 99px; background: #173b35; color: #bdf3d9; font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .result {
+      min-height: 110px; padding: 15px; margin-top: 16px; border-radius: 12px;
+      background: #091525; border: 1px solid var(--line);
+    }
+    .result-title { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 9px; }
+    pre { margin: 0; color: #c6dcff; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; }
+    .token-note { margin-top: 18px; font-size: 12px; color: var(--muted); }
+    footer { color: #7588a3; text-align: center; font-size: 11px; margin-top: 20px; }
+    @media (max-width: 700px) {
+      body { padding: 22px 13px; }
+      .layout { grid-template-columns: 1fr; }
+      .card { padding: 23px; }
+      .dashboard { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark">J</div>
+      <div><div class="brand-name">JWT Based</div><div class="brand-sub">Laboratório de autenticação e autorização</div></div>
+    </header>
+
+    <div class="layout">
+      <section class="card" id="loginCard">
+        <div class="eyebrow">Acesso seguro · Bearer token</div>
+        <h1>Entre na sua conta</h1>
+        <p>Informe suas credenciais. A API Spring Security fará a autenticação e devolverá um JWT para as próximas requisições.</p>
+        <form id="loginForm">
+          <label for="username">Usuário</label>
+          <input id="username" name="username" autocomplete="username" required maxlength="100" placeholder="Digite seu usuário">
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="Digite sua senha">
+          <button class="primary" id="loginButton" type="submit">Entrar</button>
+        </form>
+        <div id="loginStatus" class="status" role="status" aria-live="polite"></div>
+        <div class="demo">
+          <div class="demo-title">CONTAS DE DEMONSTRAÇÃO</div>
+          <div class="demo-row"><span>Aluno · somente leitura</span><button class="secondary" type="button" data-user="aluno" data-pass="aluno123">Usar aluno</button></div>
+          <div class="demo-row"><span>Admin · acesso administrativo</span><button class="secondary" type="button" data-user="admin" data-pass="admin123">Usar admin</button></div>
+          <div class="hint">Contas fictícias configuradas em memória no SecurityConfig. Não utilize estas credenciais em produção.</div>
+        </div>
+      </section>
+
+      <section class="card" id="explainCard">
+        <div class="eyebrow">O que acontece no login?</div>
+        <h2>Da senha ao JWT</h2>
+        <p>Esta interface torna visível o fluxo que você está estudando no backend.</p>
+        <div class="demo-row"><span>01 · Envio das credenciais</span><code>POST /auth/login</code></div>
+        <div class="demo-row"><span>02 · Autenticação</span><code>AuthenticationManager</code></div>
+        <div class="demo-row"><span>03 · Emissão do token</span><code>TokenService</code></div>
+        <div class="demo-row"><span>04 · Acesso à API</span><code>Bearer JWT</code></div>
+        <div class="token-note">O token fica somente na memória desta página. Ao atualizar ou fechar a página, será necessário entrar novamente.</div>
+      </section>
+
+      <section class="card dashboard hidden" id="dashboard">
+        <div class="user-line">
+          <div>
+            <div class="eyebrow">Sessão autenticada</div>
+            <h1 style="margin-bottom:5px">Bem-vindo, <span id="currentUser"></span></h1>
+            <div class="user-chip"><span>●</span><span id="tokenInfo">JWT recebido</span></div>
+          </div>
+          <button class="logout" id="logoutButton" type="button">Sair</button>
+        </div>
+        <p style="margin-top:17px">Agora as requisições abaixo enviam automaticamente o cabeçalho <code>Authorization: Bearer</code> com o token recebido.</p>
+        <div class="actions">
+          <button id="meButton" type="button">Consultar meu perfil · /api/me</button>
+          <button class="secondary" id="adminButton" type="button">Testar área admin · /api/admin</button>
+        </div>
+        <div id="apiStatus" class="status" role="status" aria-live="polite"></div>
+        <div class="result">
+          <div class="result-title">Resposta da API</div>
+          <pre id="apiResult">Escolha um endpoint para realizar a primeira requisição.</pre>
+        </div>
+      </section>
+    </div>
+    <footer>Projeto didático · Spring Boot + Spring Security + JWT RS256</footer>
+  </main>
+
+  <script>
+    // O token permanece apenas em memória: não é salvo em localStorage ou cookie.
+    let accessToken = null;
+    let loggedUser = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showStatus(element, message, type) {
+      element.textContent = message;
+      element.className = "status show " + type;
+    }
+
+    function showLogin() {
+      $("loginCard").classList.remove("hidden");
+      $("explainCard").classList.remove("hidden");
+      $("dashboard").classList.add("hidden");
+      $("password").value = "";
+    }
+
+    function showDashboard(data) {
+      $("loginCard").classList.add("hidden");
+      $("explainCard").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
+      $("currentUser").textContent = loggedUser;
+      $("tokenInfo").textContent = "Bearer · expira em " + data.expires_in + " segundos";
+      $("apiResult").textContent = "Token recebido. Consulte /api/me ou /api/admin.";
+      $("apiStatus").className = "status";
+    }
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = $("loginButton");
+      button.disabled = true;
+      button.textContent = "Autenticando...";
+      $("loginStatus").className = "status";
+
+      try {
+        const response = await fetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: $("username").value.trim(),
+            password: $("password").value
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.message || data.error || "Não foi possível autenticar. Verifique usuário e senha. (HTTP " + response.status + ")");
+        }
+        if (!data.access_token) throw new Error("A API não retornou access_token.");
+
+        accessToken = data.access_token;
+        loggedUser = $("username").value.trim();
+        showDashboard(data);
+      } catch (error) {
+        showStatus($("loginStatus"), error.message, "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Entrar";
+      }
+    });
+
+    async function callApi(path) {
+      if (!accessToken) return;
+      $("meButton").disabled = true;
+      $("adminButton").disabled = true;
+      $("apiResult").textContent = "Consultando " + path + "...";
+      $("apiStatus").className = "status";
+
+      try {
+        const response = await fetch(path, {
+          method: "GET",
+          headers: { "Authorization": "Bearer " + accessToken }
+        });
+        const body = await response.text();
+        let parsed;
+        try { parsed = body ? JSON.parse(body) : {}; } catch { parsed = body; }
+
+        $("apiResult").textContent = typeof parsed === "string" ? parsed : JSON.stringify(parsed, null, 2);
+
+        if (response.status === 401) {
+          showStatus($("apiStatus"), "HTTP 401 — não autenticado. O token pode estar inválido ou expirado. Entre novamente.", "error");
+          accessToken = null;
+          return;
+        }
+        if (response.status === 403) {
+          showStatus($("apiStatus"), "HTTP 403 — usuário autenticado, mas sem a autoridade necessária para este recurso.", "error");
+          return;
+        }
+        if (!response.ok) {
+          showStatus($("apiStatus"), "A API respondeu HTTP " + response.status + ".", "error");
+          return;
+        }
+        showStatus($("apiStatus"), "HTTP " + response.status + " — requisição autorizada.", "ok");
+      } catch (error) {
+        showStatus($("apiStatus"), "Falha ao chamar a API: " + error.message, "error");
+      } finally {
+        $("meButton").disabled = false;
+        $("adminButton").disabled = false;
+      }
+    }
+
+    $("meButton").addEventListener("click", () => callApi("/api/me"));
+    $("adminButton").addEventListener("click", () => callApi("/api/admin"));
+
+    $("logoutButton").addEventListener("click", () => {
+      accessToken = null;
+      loggedUser = null;
+      $("apiResult").textContent = "Sessão encerrada.";
+      $("loginStatus").className = "status";
+      showLogin();
+    });
+
+    document.querySelectorAll("[data-user]").forEach((button) => {
+      button.addEventListener("click", () => {
+        $("username").value = button.dataset.user;
+        $("password").value = button.dataset.pass;
+        $("password").focus();
+      });
+    });
+  </script>
+</body>
+</html>
